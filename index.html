@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Para Ti 🩷</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0b0b12;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      padding: 15px 10px;
+    }
+
+    /* 0. PANTALLA DE PORTADA / BIENVENIDA */
+    .welcome-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0b0b12;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .welcome-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-title {
+      color: #ffb6c1;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      animation: neonGlow 2s ease-in-out infinite alternate;
+    }
+
+    .welcome-subtitle {
+      color: #e0e0e0;
+      font-size: 1rem;
+      margin-bottom: 30px;
+      opacity: 0.8;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #ff1493, #ff69b4);
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 15px 32px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 20px #ff1493, 0 0 35px #ff69b4;
+      animation: pulseBtn 1.8s infinite alternate;
+    }
+
+    /* 1. TÍTULO CON NEÓN (ARRIBA) */
+    .title {
+      color: #ffb6c1;
+      font-size: 1.6rem;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 10px;
+      max-width: 90%;
+      animation: neonGlow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes neonGlow {
+      0% { text-shadow: 0 0 8px #ff69b4, 0 0 15px #ff1493; }
+      100% { text-shadow: 0 0 15px #ffb6c1, 0 0 25px #ff1493, 0 0 35px #ff007f; }
+    }
+
+    /* 2. ÁREA CENTRAL (CORAZÓN + TE AMO + BOTÓN DEBAJO) */
+    .stage-container {
+      position: relative;
+      width: 320px;
+      height: 330px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Contenedor del Corazón */
+    .heart-box {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Texto Te Amo dentro del Corazón */
+    .te-amo-text {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      color: #ffffff;
+      font-size: 2.3rem;
+      font-weight: bold;
+      text-shadow: 0 0 15px #ff1493, 0 0 30px #ff69b4;
+      opacity: 0;
+      z-index: 10;
+      white-space: nowrap;
+      transition: all 1s ease;
+    }
+
+    .te-amo-text.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Corazones flotantes que forman la figura */
+    .flying-heart {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 8px #ff1493);
+      transition: transform 1s cubic-bezier(0.1, 0.8, 0.3, 1), opacity 0.5s ease;
+    }
+
+    /* Botón de la Carta (Ubicado DEBAJO del corazón) */
+    .open-letter-btn {
+      background: linear-gradient(135deg, #ff1493, #ff69b4);
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: bold;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #ff1493, 0 0 25px #ff69b4;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .open-letter-btn.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      animation: pulseBtn 1.8s infinite alternate;
+    }
+
+    @keyframes pulseBtn {
+      0% { transform: scale(1); box-shadow: 0 0 15px #ff1493, 0 0 25px #ff69b4; }
+      100% { transform: scale(1.06); box-shadow: 0 0 22px #ff1493, 0 0 35px #ff007f; }
+    }
+
+    /* 3. VENTANA MODAL (MENSAJE CARTA) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(11, 11, 18, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #141422;
+      border: 2px solid #ff1493;
+      box-shadow: 0 0 20px #ff1493, inset 0 0 15px rgba(255, 20, 147, 0.3);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 350px;
+      max-height: 80vh;
+      padding: 25px 20px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.4s ease;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: transparent;
+      border: none;
+      color: #ff80ab;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .typed-text {
+      color: #ffffff;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      font-weight: 500;
+      text-align: left;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-y: auto;
+      padding-right: 5px;
+      max-height: 65vh;
+      text-shadow: 0 0 5px #ff69b4;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1rem;
+      background-color: #ff69b4;
+      margin-left: 2px;
+      animation: blink 0.7s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* 4. GATITOS (ABAJO) */
+    .cats-container {
+      position: relative;
+      width: 300px;
+      height: 85px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin-bottom: 15px;
+    }
+
+    .cat {
+      position: absolute;
+      width: 65px;
+      height: 60px;
+      bottom: 0;
+    }
+
+    /* Las animaciones de los gatitos se activan con JS al presionar la portada */
+    #leftCat.walking {
+      animation: walkLeft 1.8s ease-in-out forwards;
+    }
+
+    #rightCat.walking {
+      animation: walkRight 1.8s ease-in-out forwards;
+    }
+
+    @keyframes walkLeft { to { left: calc(50% - 60px); } }
+    @keyframes walkRight { to { right: calc(50% - 60px); } }
+
+    .cat-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+    }
+
+    .grey { background-color: #9e9e9e; }
+    .white { background-color: #ffffff; }
+
+    .ear {
+      position: absolute;
+      top: -10px;
+      width: 0; height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 15px solid #9e9e9e;
+    }
+    .white .ear { border-bottom-color: #ffffff; }
+    .ear.l { left: 7px; transform: rotate(-12deg); }
+    .ear.r { right: 7px; transform: rotate(12deg); }
+
+    .eye {
+      position: absolute;
+      top: 22px; width: 5px; height: 5px;
+      background: #222; border-radius: 50%;
+    }
+    .eye.l { left: 16px; }
+    .eye.r { right: 16px; }
+
+    .blush {
+      position: absolute;
+      top: 29px; width: 9px; height: 5px;
+      background: #ff80ab; border-radius: 50%;
+    }
+    .blush.l { left: 9px; }
+    .blush.r { right: 9px; }
+
+    .kiss-emoji {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      font-size: 2.2rem;
+    }
+
+    .kiss-emoji.show {
+      animation: popKiss 0.5s ease forwards, neonGlow 2s ease-in-out 0.5s infinite alternate;
+    }
+
+    @keyframes popKiss { to { transform: translateX(-50%) scale(1.2); } }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE PORTADA -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <h1 class="welcome-title">Para Ti, Mi Niña 🩷</h1>
+    <p class="welcome-subtitle">Tengo una sorpresa especial preparadita para ti...</p>
+    <button class="start-btn" id="startBtn">Abrir detalle 🎁</button>
+  </div>
+
+  <h1 class="title">Feliz día de la novia mi niña hermosa</h1>
+
+  <div class="stage-container">
+    <div class="heart-box" id="heartBox">
+      <div class="te-amo-text" id="teAmoText">Te amo 🩷</div>
+    </div>
+
+    <button class="open-letter-btn" id="openBtn">Ver tu carta 💌</button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <button class="close-btn" id="closeBtn">&times;</button>
+      <div class="typed-text" id="typedText"></div><span class="cursor" id="cursor"></span>
+    </div>
+  </div>
+
+  <div class="cats-container">
+    <div class="kiss-emoji" id="kissEmoji">💋</div>
+
+    <div id="leftCat" class="cat" style="left: 0;">
+      <div class="cat-body grey">
+        <div class="ear l"></div><div class="ear r"></div>
+        <div class="eye l"></div><div class="eye r"></div>
+        <div class="blush l"></div><div class="blush r"></div>
+      </div>
+    </div>
+
+    <div id="rightCat" class="cat" style="right: 0;">
+      <div class="cat-body white">
+        <div class="ear l"></div><div class="ear r"></div>
+        <div class="eye l"></div><div class="eye r"></div>
+        <div class="blush l"></div><div class="blush r"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const startBtn = document.getElementById('startBtn');
+    const leftCat = document.getElementById('leftCat');
+    const rightCat = document.getElementById('rightCat');
+    const kissEmoji = document.getElementById('kissEmoji');
+
+    const heartBox = document.getElementById('heartBox');
+    const teAmoText = document.getElementById('teAmoText');
+    const openBtn = document.getElementById('openBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const typedTextElement = document.getElementById('typedText');
+    const cursorElement = document.getElementById('cursor');
+
+    const totalHearts = 70;
+
+    const carta = "Hola mi amorsito Feliz dia de la novia , creiste que ño iba a hacer ñada ? Pues te equivocaste aqui estoy , y te demuestro que tu felicidad hace mi felicidad , se que en estos momentos estamos en una situación delicada pero ño voy a dejar que pienses que estas sola o que me olvide de que eres mi novia y lo mas importante que tengo .\n\nSé que cometi un fallo mi niña y me duele saber que eso nos tiene diferentes e incluso alejados , me pediste que necesitas bajar la presión que tienes asi que ño te voy a pedir apuros ni nada por el estilo , te pido perdon con la mano en el corazon , la rodilla tocando el piso y mis ojos viendo tu cara .\n\nTe digo que hay algo de lo que estoy seguro y que espero que tu tambien lo estes , y es que te amo con toda alma y todas mis fuerzas , eres el primer pensamiento que tengo al despertar y el último al dormir , me paro en frente de ti porque quiero que veas que hago y hare las cosas bien para que podamos salir adelante, sigo teniendo los mismo miedos , mismas inseguridades y mismos celos pero ya ño puedo pedirte ñada para calmarlos ashi que intenta ño preocuparte por eso . Ño quiero soltarte y tampoco lo haré , quiero salir adelante CONTIGO , aprender juntos y que ese futuro del que tanto hablamos y soñamos hacerlo real las metas alcanzarlas y las expectativas superarlas . Pero que todo sea contigo porque es lo quiero y deseo con mi vida .\n\nSin más nada que decir me gustaria que pasemos este dia juntos y weño asi como lo hare en persona te lo repito por aqui , TE AMO CON TODA MI ALMA MI CHIQUITICA LINDA🩷🥺";
+
+    let charIndex = 0;
+    let isTypingStarted = false;
+
+    // BOTÓN DE PORTADA: Inicia toda la animación
+    startBtn.addEventListener('click', () => {
+      welcomeScreen.classList.add('hidden');
+
+      // Hacer caminar los gatitos
+      leftCat.classList.add('walking');
+      rightCat.classList.add('walking');
+
+      // Mostrar el beso
+      setTimeout(() => {
+        kissEmoji.classList.add('show');
+      }, 1800);
+
+      // Iniciar el corazón de partículas
+      setTimeout(startHeartAnimation, 2200);
+    });
+
+    function getHeartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      return { x, y };
+    }
+
+    function startHeartAnimation() {
+      const centerX = 160;
+      const centerY = 110;
+      const scale = 7.5;
+
+      let count = 0;
+      const interval = setInterval(() => {
+        if (count >= totalHearts) {
+          clearInterval(interval);
+          setTimeout(() => {
+            teAmoText.classList.add('show');
+            openBtn.classList.add('show');
+          }, 600);
+          return;
+        }
+
+        const t = (count / totalHearts) * Math.PI * 2;
+        const pt = getHeartPoint(t);
+
+        const targetX = centerX + pt.x * scale - 9;
+        const targetY = centerY + pt.y * scale;
+        const startX = centerX - 9;
+        const startY = 280;
+
+        const heart = document.createElement('div');
+        heart.classList.add('flying-heart');
+        heart.innerHTML = '🩷';
+
+        heart.style.left = startX + 'px';
+        heart.style.top = startY + 'px';
+        heart.style.transform = 'scale(0.2)';
+
+        heartBox.appendChild(heart);
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            heart.style.opacity = '1';
+            heart.style.left = targetX + 'px';
+            heart.style.top = targetY + 'px';
+            heart.style.transform = 'scale(1)';
+          }, 20);
+        });
+
+        count++;
+      }, 50);
+    }
+
+    openBtn.addEventListener('click', () => {
+      modalOverlay.classList.add('active');
+      if (!isTypingStarted) {
+        isTypingStarted = true;
+        setTimeout(typeWriter, 200);
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modalOverlay.classList.remove('active');
+    });
+
+    function typeWriter() {
+      if (charIndex < carta.length) {
+        typedTextElement.textContent += carta.charAt(charIndex);
+        charIndex++;
+        typedTextElement.scrollTop = typedTextElement.scrollHeight;
+        setTimeout(typeWriter, 18);
+      } else {
+        cursorElement.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
+
