@@ -199,6 +199,15 @@
       pointer-events: auto;
     }
 
+    .modal-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      max-width: 360px;
+    }
+
     .modal-card {
       background: #141422;
       border: 2px solid #ff1493;
@@ -213,6 +222,22 @@
       position: relative;
       transform: translateY(20px);
       transition: transform 0.4s ease;
+    }
+
+    .modal-photo {
+      width: 100%;
+      max-width: 350px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(255, 20, 147, 0.25);
+      background: #11111a;
+    }
+
+    .modal-photo img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 4 / 3;
     }
 
     .modal-overlay.active .modal-card {
@@ -345,14 +370,18 @@
 </head>
 <body>
 
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="Tú Y Yo.mp3" type="audio/mpeg">
+  </audio>
+
   <!-- PANTALLA DE PORTADA -->
   <div class="welcome-screen" id="welcomeScreen">
-    <h1 class="welcome-title">Para Ti, Mi Niña 🩷</h1>
-    <p class="welcome-subtitle">Tengo una sorpresa especial preparadita para ti...</p>
+    <h1 class="welcome-title">Para Ti, Mi AMOR🩷</h1>
+    <p class="welcome-subtitle">Un pequeño detalle para ti...</p>
     <button class="start-btn" id="startBtn">Abrir detalle 🎁</button>
   </div>
 
-  <h1 class="title">Feliz día de la novia mi niña hermosa</h1>
+  <h1 class="title">Feliz día de la "novia" mi niña hermosa</h1>
 
   <div class="stage-container">
     <div class="heart-box" id="heartBox">
@@ -366,6 +395,9 @@
     <div class="modal-card">
       <button class="close-btn" id="closeBtn">&times;</button>
       <div class="typed-text" id="typedText"></div><span class="cursor" id="cursor"></span>
+      <div class="modal-photo">
+        <img src="fotodemiamor.jpeg" alt="Foto de mi amor">
+      </div>
     </div>
   </div>
 
@@ -403,17 +435,32 @@
     const modalOverlay = document.getElementById('modalOverlay');
     const typedTextElement = document.getElementById('typedText');
     const cursorElement = document.getElementById('cursor');
+    const backgroundMusic = document.getElementById('backgroundMusic');
 
     const totalHearts = 70;
 
-    const carta = "Hola mi amorsito Feliz dia de la novia , creiste que ño iba a hacer ñada ? Pues te equivocaste aqui estoy , y te demuestro que tu felicidad hace mi felicidad , se que en estos momentos estamos en una situación delicada pero ño voy a dejar que pienses que estas sola o que me olvide de que eres mi novia y lo mas importante que tengo .\n\nSé que cometi un fallo mi niña y me duele saber que eso nos tiene diferentes e incluso alejados , me pediste que necesitas bajar la presión que tienes asi que ño te voy a pedir apuros ni nada por el estilo , te pido perdon con la mano en el corazon , la rodilla tocando el piso y mis ojos viendo tu cara .\n\nTe digo que hay algo de lo que estoy seguro y que espero que tu tambien lo estes , y es que te amo con toda alma y todas mis fuerzas , eres el primer pensamiento que tengo al despertar y el último al dormir , me paro en frente de ti porque quiero que veas que hago y hare las cosas bien para que podamos salir adelante, sigo teniendo los mismo miedos , mismas inseguridades y mismos celos pero ya ño puedo pedirte ñada para calmarlos ashi que intenta ño preocuparte por eso . Ño quiero soltarte y tampoco lo haré , quiero salir adelante CONTIGO , aprender juntos y que ese futuro del que tanto hablamos y soñamos hacerlo real las metas alcanzarlas y las expectativas superarlas . Pero que todo sea contigo porque es lo quiero y deseo con mi vida .\n\nSin más nada que decir me gustaria que pasemos este dia juntos y weño asi como lo hare en persona te lo repito por aqui , TE AMO CON TODA MI ALMA MI CHIQUITICA LINDA🩷🥺";
+    const carta = "Hola mi amor hermosa, se que ahora mismo no somos novios como tal, pero me acorde que querias que te hiciera este detalle y queria decirte que en serio lamento haberla cagado tanto contigo, pero quiero que sepas que estoy realmente arrepentido de todo y que no lo volveria hacer, quiero que sepas que te amo con toda mi alma y que eres la mejor mujer del mundo que cualquiera tendria demasiada suerte de estar contigo, espero poder seguir estando en tu vida y ser el hombre que mereces. AMOTI🩷🥺";
 
     let charIndex = 0;
     let isTypingStarted = false;
 
+    function playMusicFrom(seconds) {
+      if (backgroundMusic.readyState >= 1) {
+        backgroundMusic.currentTime = seconds;
+        return backgroundMusic.play();
+      }
+      backgroundMusic.addEventListener('loadedmetadata', () => {
+        backgroundMusic.currentTime = seconds;
+        backgroundMusic.play().catch(() => {});
+      }, { once: true });
+    }
+
     // BOTÓN DE PORTADA: Inicia toda la animación
     startBtn.addEventListener('click', () => {
       welcomeScreen.classList.add('hidden');
+      playMusicFrom(25).catch(() => {
+        // Si el navegador aún bloquea la reproducción, no mostrar error.
+      });
 
       // Hacer caminar los gatitos
       leftCat.classList.add('walking');
